@@ -67,7 +67,6 @@ export function CategoryContentClient({ category, relatedCategories }: CategoryC
 
         {/* Category Details */}
         <section className="relative">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--color-primary)_0%,_transparent_60%)] opacity-3 pointer-events-none" aria-hidden="true" />
 
           <div className="text-center max-w-3xl mx-auto mb-8">
             <span className="inline-block px-4 py-1.5 text-xs font-medium text-accent bg-accent/10 rounded-full mb-4">

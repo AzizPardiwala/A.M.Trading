@@ -8,7 +8,6 @@ import { motion } from "framer-motion";
 export function ContactCTA() {
   return (
     <Section size="xl" background="primary" className="relative text-text-inverse">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--color-accent)_0%,_transparent_70%)] opacity-10 pointer-events-none" aria-hidden="true" />
 
       <SectionHeader
         label="Get in Touch"

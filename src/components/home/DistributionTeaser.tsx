@@ -9,7 +9,6 @@ import { motion } from "framer-motion";
 export function DistributionTeaser() {
   return (
     <Section size="xl" background="default" className="relative">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--color-primary)_0%,_transparent_70%)] opacity-3 pointer-events-none" aria-hidden="true" />
 
       <SectionHeader
         label="Our Reach"
@@ -24,7 +23,7 @@ export function DistributionTeaser() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
         >
-          <h3 className="text-heading-2 font-semibold text-text-primary mb-6">
+          <h3 className="font-display text-3xl font-semibold tracking-tight text-text-primary mb-6 lg:text-4xl">
             Building a Reliable Distribution Network
           </h3>
           <div className="space-y-5 text-text-secondary leading-relaxed">
@@ -75,7 +74,6 @@ export function DistributionTeaser() {
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
           className="bg-surface-elevated rounded-2xl p-8 border border-border-light relative overflow-hidden"
         >
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--color-primary)_0%,_transparent_70%)] opacity-5 pointer-events-none" aria-hidden="true" />
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-6">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10">

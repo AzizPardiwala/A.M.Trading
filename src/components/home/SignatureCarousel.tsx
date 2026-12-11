@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Section, SectionHeader } from "@/components/ui/Section";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 interface CarouselProduct {
   id: string;
@@ -17,326 +19,202 @@ interface CarouselProduct {
 }
 
 const placeholderProducts: CarouselProduct[] = [
-  { id: "1", name: "Premium Strawberry Syrup", brand: "Monin", category: "Syrups & Crushes", featured: true, imageUrl: undefined, imageAlt: "Premium Strawberry Syrup bottle" },
-  { id: "2", name: "Double Cream 35%", brand: "Elle & Vire", category: "Cream & Dairy", featured: true, imageUrl: undefined, imageAlt: "Double Cream carton" },
-  { id: "3", name: "Aged Cheddar Block", brand: "Wyke Farms", category: "Cheese", featured: true, imageUrl: undefined, imageAlt: "Aged Cheddar block" },
-  { id: "4", name: "Tomato & Basil Sauce", brand: "Mutti", category: "Sauces", featured: false, imageUrl: undefined, imageAlt: "Tomato Basil Sauce jar" },
-  { id: "5", name: "Frozen Mixed Berries 1kg", brand: "Horizon", category: "Frozen Foods", featured: false, imageUrl: undefined, imageAlt: "Frozen mixed berries bag" },
-  { id: "6", name: "Pure Ghee 500g", brand: "Amul", category: "Ghee & Dairy", featured: true, imageUrl: undefined, imageAlt: "Pure Ghee tin" },
-  { id: "7", name: "White Fondant 1kg", brand: "Renshaw", category: "Fondant & Bakery", featured: false, imageUrl: undefined, imageAlt: "White Fondant block" },
-  { id: "8", name: "Vanilla Bean Syrup", brand: "Monin", category: "Syrups & Crushes", featured: false, imageUrl: undefined, imageAlt: "Vanilla Bean Syrup bottle" },
+  { id: "1", name: "Premium Strawberry Syrup", brand: "Monin", category: "Syrups & Crushes", featured: true, imageUrl: "/placeholder-product.svg", imageAlt: "Premium Strawberry Syrup bottle (placeholder)" },
+  { id: "2", name: "Double Cream 35%", brand: "Elle & Vire", category: "Cream & Dairy", featured: true, imageUrl: "/placeholder-product.svg", imageAlt: "Double Cream carton (placeholder)" },
+  { id: "3", name: "Aged Cheddar Block", brand: "Wyke Farms", category: "Cheese", featured: true, imageUrl: "/placeholder-product.svg", imageAlt: "Aged Cheddar block (placeholder)" },
+  { id: "4", name: "Tomato & Basil Sauce", brand: "Mutti", category: "Sauces", featured: false, imageUrl: "/placeholder-product.svg", imageAlt: "Tomato and Basil Sauce jar (placeholder)" },
+  { id: "5", name: "Frozen Mixed Berries 1kg", brand: "Horizon", category: "Frozen Foods", featured: false, imageUrl: "/placeholder-product.svg", imageAlt: "Frozen mixed berries bag (placeholder)" },
+  { id: "6", name: "Pure Ghee 500g", brand: "Amul", category: "Ghee & Dairy", featured: true, imageUrl: "/placeholder-product.svg", imageAlt: "Pure Ghee tin (placeholder)" },
+  { id: "7", name: "White Fondant 1kg", brand: "Renshaw", category: "Fondant & Bakery", featured: false, imageUrl: "/placeholder-product.svg", imageAlt: "White Fondant block (placeholder)" },
+  { id: "8", name: "Vanilla Bean Syrup", brand: "Monin", category: "Syrups & Crushes", featured: false, imageUrl: "/placeholder-product.svg", imageAlt: "Vanilla Bean Syrup bottle (placeholder)" },
 ];
 
+const VISIBLE = 5;
+
 export function SignatureCarousel() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(2);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    }
-    return false;
-  });
-  const mediaQueryRef = useRef<MediaQueryList | null>(null);
+  const reduceMotion = useReducedMotion();
+  const touchStartX = useRef<number | null>(null);
+
+  const total = placeholderProducts.length;
+
+  const goTo = useCallback(
+    (next: number) => {
+      if (isAnimating) return;
+      setIsAnimating(true);
+      setActiveIndex(((next % total) + total) % total);
+      setTimeout(() => setIsAnimating(false), reduceMotion ? 0 : 450);
+    },
+    [isAnimating, reduceMotion, total]
+  );
+
+  const goToNext = useCallback(() => goTo(activeIndex + 1), [goTo, activeIndex]);
+  const goToPrev = useCallback(() => goTo(activeIndex - 1), [goTo, activeIndex]);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    mediaQueryRef.current = mediaQuery;
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mediaQuery.addEventListener("change", handler);
-    return () => mediaQuery.removeEventListener("change", handler);
-  }, []);
-
-  const products = placeholderProducts;
-  const total = products.length;
-  const visibleCount = 5; // Desktop: 5 visible in arc
-
-  const getItemTransform = (index: number) => {
-    const relativeIndex = (index - activeIndex + total) % total;
-    const center = Math.floor(visibleCount / 2);
-
-    if (relativeIndex > center && relativeIndex < total - center) {
-      return { opacity: 0, scale: 0.5, zIndex: 0, offScreen: true };
-    }
-
-    const offset = relativeIndex - center;
-    const absOffset = Math.abs(offset);
-
-    if (absOffset > center) return { opacity: 0, scale: 0.5, zIndex: 0, offScreen: true };
-
-    const rotateY = offset * 25;
-    const translateX = offset * 160;
-    const translateZ = -absOffset * 120;
-    const scale = 1 - absOffset * 0.12;
-    const opacity = 1 - absOffset * 0.15;
-    const zIndex = center - absOffset;
-
-    return {
-      rotateY,
-      translateX,
-      translateZ,
-      scale,
-      opacity,
-      zIndex,
-      offScreen: false,
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") goToNext();
+      if (e.key === "ArrowLeft") goToPrev();
     };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [goToNext, goToPrev]);
+
+  const getOffset = (index: number) => {
+    let rel = index - activeIndex;
+    if (rel > total / 2) rel -= total;
+    if (rel < -total / 2) rel += total;
+    return rel;
   };
 
-  const goToNext = useCallback(() => {
-    if (isAnimating) return;
-    setIsAnimating(true);
-    setActiveIndex((prev) => (prev + 1) % placeholderProducts.length);
-    setTimeout(() => setIsAnimating(false), reducedMotion ? 0 : 400);
-  }, [isAnimating, reducedMotion]);
-
-  const goToPrev = useCallback(() => {
-    if (isAnimating) return;
-    setIsAnimating(true);
-    setActiveIndex((prev) => (prev - 1 + placeholderProducts.length) % placeholderProducts.length);
-    setTimeout(() => setIsAnimating(false), reducedMotion ? 0 : 400);
-  }, [isAnimating, reducedMotion]);
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowRight") goToNext();
-    if (e.key === "ArrowLeft") goToPrev();
-  };
+  const active = placeholderProducts[activeIndex];
 
   return (
-    <Section size="xl" background="default" className="relative overflow-visible">
+    <Section size="xl" background="default" className="relative overflow-hidden">
       <SectionHeader
         label="Signature Range"
         title="Featured Selection"
-        description="Curated premium products hand-picked for professional kitchens. Navigate the arc to discover our signature range."
+        description="Curated premium products hand-picked for professional kitchens. Use the arrows or swipe to explore."
         align="center"
       />
 
       <div
-        className="relative"
-        onKeyDown={handleKeyDown}
         role="region"
-        aria-label="Product carousel"
         aria-roledescription="carousel"
+        aria-label="Featured products carousel"
+        className="relative mx-auto w-full max-w-6xl"
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null) return;
+          const dx = e.changedTouches[0].clientX - touchStartX.current;
+          touchStartX.current = null;
+          if (Math.abs(dx) < 40) return;
+          if (dx < 0) goToNext();
+          else goToPrev();
+        }}
       >
-        {/* Desktop Semicircular Carousel */}
-        <div className="hidden lg:block">
-          <div
-            className="relative h-[500px] flex items-center justify-center perspective-[1000px]"
-            role="list"
-            aria-label="Featured products"
-          >
-            <AnimatePresence mode="popLayout">
-              {placeholderProducts.map((product, index) => {
-                const transform = getItemTransform(index);
-                if (transform.offScreen) return null;
-
-                return (
-                  <motion.article
-                    key={product.id}
-                    layout
-                    style={{
-                      position: "absolute",
-                      top: "50%",
-                      left: "50%",
-                      transformOrigin: "center center",
-                      transform: `
-                        translate(-50%, -50%)
-                        translateX(${transform.translateX}px)
-                        translateZ(${transform.translateZ}px)
-                        rotateY(${transform.rotateY}deg)
-                        scale(${transform.scale})
-                      `,
-                      opacity: transform.opacity,
-                      zIndex: transform.zIndex,
+        {/* Stage: centered coverflow — active card dead-center via left-1/2 -translate-x-1/2 */}
+        <div className="relative flex h-[420px] items-center justify-center sm:h-[460px] lg:h-[500px]" style={{ perspective: "1200px" }}>
+          <AnimatePresence mode="popLayout">
+            {placeholderProducts.map((product, index) => {
+              const offset = getOffset(index);
+              const abs = Math.abs(offset);
+              if (abs > 2) return null;
+              const isActive = offset === 0;
+              return (
+                <motion.article
+                  key={product.id}
+                  layout={!reduceMotion}
+                  initial={false}
+                  animate={{
+                    x: `calc(-50% + ${offset * (typeof window !== "undefined" && window.innerWidth < 640 ? 170 : 330)}px)`,
+                    scale: 1 - abs * 0.08,
+                    opacity: 1 - abs * 0.18,
+                    rotateY: -offset * 18,
+                    zIndex: 10 - abs,
+                  }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ position: "absolute", left: "50%", top: "50%", y: "-50%", perspective: "1200px" }}
+                  className="w-[260px] sm:w-[300px] lg:w-[320px]"
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${index + 1} of ${total}: ${product.name}`}
+                  aria-hidden={!isActive}
+                >
+                  <Link
+                    href="/products"
+                    tabIndex={isActive ? 0 : -1}
+                    onClick={(e) => {
+                      if (!isActive) {
+                        e.preventDefault();
+                        goTo(index);
+                      }
                     }}
-                    initial={false}
-                    animate={{
-                      opacity: transform.opacity,
-                      transform: `
-                        translate(-50%, -50%)
-                        translateX(${transform.translateX}px)
-                        translateZ(${transform.translateZ}px)
-                        rotateY(${transform.rotateY}deg)
-                        scale(${transform.scale})
-                      `,
-                      zIndex: transform.zIndex,
-                    }}
-                    transition={{
-                      duration: 0.5,
-                      ease: [0.4, 0, 0.2, 1],
-                    }}
-                    className="w-[280px] cursor-pointer"
-                    role="listitem"
-                    aria-roledescription="slide"
-                    aria-label={`${product.name}${product.featured ? " (Featured)" : ""}`}
+                    className="block overflow-hidden rounded-2xl border border-border-light bg-white shadow-[0_24px_48px_-20px_rgba(20,37,29,0.28)] transition-shadow hover:shadow-[0_32px_64px_-20px_rgba(20,37,29,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
-                    <article
-                      className="bg-surface-elevated rounded-2xl overflow-hidden border border-border-light shadow-xl transition-all duration-500 hover:shadow-2xl"
-                    >
-                      <div className="relative aspect-square bg-surface overflow-hidden">
-                        <span className="absolute inset-0 flex items-center justify-center text-6xl">
-                          {product.category === "Syrups & Crushes" && "🍓"}
-                          {product.category === "Cream & Dairy" && "🥛"}
-                          {product.category === "Cheese" && "🧀"}
-                          {product.category === "Sauces" && "🥫"}
-                          {product.category === "Frozen Foods" && "❄️"}
-                          {product.category === "Ghee & Dairy" && "🧈"}
-                          {product.category === "Fondant & Bakery" && "🎂"}
+                    <div className="relative aspect-square bg-surface">
+                      <Image
+                        src={product.imageUrl ?? "/placeholder-product.svg"}
+                        alt={product.imageAlt ?? product.name}
+                        fill
+                        sizes="(max-width: 640px) 260px, 320px"
+                        className="object-cover"
+                        loading="lazy"
+                      />
+                      {product.featured && (
+                        <span className="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-text-on-accent">
+                          Featured
                         </span>
-                        {product.featured && (
-                          <span className="absolute top-3 left-3 z-10">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-text-inverse bg-accent rounded-full">
-                              Featured
-                            </span>
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-5 space-y-2">
-                        <span className="inline-block px-2 py-0.5 text-xs font-medium text-text-muted bg-surface rounded-full">
-                          {placeholderProducts[placeholderProducts.findIndex(p => p.id === product.id)]?.category}
-                        </span>
-                        <h3 className="text-heading-3 font-semibold text-text-primary line-clamp-1">
-                          {product.name}
-                        </h3>
-                        {product.brand && (
-                          <p className="text-body-sm text-text-secondary">{product.brand}</p>
-                        )}
-                      </div>
-                    </article>
-                  </motion.article>
-                );
-              })}
-            </AnimatePresence>
-          </div>
-
-          {/* Navigation Arrows */}
-          <div className="flex justify-center gap-4 mt-8">
-            <Button
-              variant="ghost"
-              size="lg"
-              className="p-3"
-              onClick={goToPrev}
-              disabled={isAnimating}
-              aria-label="Previous product"
-              aria-disabled={isAnimating}
-            >
-              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-            </Button>
-            <div className="flex items-center gap-2" aria-live="polite" aria-atomic="true">
-              {placeholderProducts.map((_, index) => (
-                <motion.button
-                  key={index}
-                  onClick={() => !isAnimating && setActiveIndex(index)}
-                  disabled={isAnimating}
-                  className={`
-                    w-2.5 h-2.5 rounded-full transition-all duration-300
-                    ${index === activeIndex ? "bg-primary w-8" : "bg-border-medium hover:bg-primary/50"}
-                  `}
-                  aria-label={`Go to product ${index + 1}`}
-                  aria-current={index === activeIndex ? "true" : "false"}
-                >
-                  <span className="sr-only">Product {index + 1}</span>
-                </motion.button>
-              ))}
-            </div>
-            <Button
-              variant="ghost"
-              size="lg"
-              className="p-3"
-              onClick={goToNext}
-              disabled={isAnimating}
-              aria-label="Next product"
-              aria-disabled={isAnimating}
-            >
-              <ChevronRight className="h-6 w-6" aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Mobile Adaptive Carousel */}
-        <div className="lg:hidden">
-          <div className="relative overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeIndex}
-                layout
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -50 }}
-                transition={{ duration: reducedMotion ? 0.01 : 0.4, ease: [0.4, 0, 0.2, 1] }}
-              >
-                <article className="bg-surface-elevated rounded-2xl overflow-hidden border border-border-light shadow-xl">
-                  {placeholderProducts.map((product, index) => (
-                    <div key={index} className="aspect-square bg-surface relative flex items-center justify-center">
-                      {index === activeIndex ? (
-                        <div>
-                          <span className="text-7xl">
-                            {product.category === "Syrups & Crushes" ? "🍓" : null}
-                            {product.category === "Cream & Dairy" ? "🥛" : null}
-                            {product.category === "Cheese" ? "🧀" : null}
-                            {product.category === "Sauces" ? "🥫" : null}
-                            {product.category === "Frozen Foods" ? "❄️" : null}
-                            {product.category === "Ghee & Dairy" ? "🧈" : null}
-                            {product.category === "Fondant & Bakery" ? "🎂" : null}
-                          </span>
-                          {product.featured ? (
-                            <span className="absolute top-3 left-3 z-10">
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-text-inverse bg-accent rounded-full">
-                                Featured
-                              </span>
-                            </span>
-                          ) : null}
-                        </div>
-                      ) : null}
+                      )}
                     </div>
-                  ))}
-                </article>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+                    <div className="space-y-1 p-5">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+                        {product.category}
+                      </p>
+                      <h3 className="line-clamp-1 font-display text-lg font-semibold text-text-primary">
+                        {product.name}
+                      </h3>
+                      {product.brand && (
+                        <p className="text-sm text-text-secondary">{product.brand}</p>
+                      )}
+                    </div>
+                  </Link>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
         </div>
 
-            {/* Mobile Indicators */}
-            <div className="flex justify-center gap-2 mt-6">
-              {placeholderProducts.map((_, index) => (
-                <motion.button
-                  key={index}
-                  onClick={() => !isAnimating && setActiveIndex(index)}
-                  disabled={isAnimating}
-                  className={`
-                    w-2.5 h-2.5 rounded-full transition-all duration-300
-                    ${index === activeIndex ? "bg-primary w-8" : "bg-border-medium hover:bg-primary/50"}
-                  `}
-                  aria-label={`Go to product ${index + 1}`}
-                  aria-current={index === activeIndex ? "true" : "false"}
-                >
-                  <span className="sr-only">Product {index + 1}</span>
-                </motion.button>
-              ))}
-            </div>
+        {/* Controls */}
+        <div className="mt-2 flex items-center justify-center gap-4">
+          <Button
+            variant="outline"
+            size="md"
+            onClick={goToPrev}
+            disabled={isAnimating}
+            aria-label="Previous product"
+            className="rounded-full p-3"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </Button>
 
-            {/* Mobile Navigation */}
-            <div className="flex justify-center gap-4 mt-6">
-              <Button
-                variant="ghost"
-                size="md"
-                className="p-2"
-                onClick={goToPrev}
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Carousel position">
+            {placeholderProducts.map((product, index) => (
+              <button
+                key={product.id}
+                type="button"
+                role="tab"
+                aria-selected={index === activeIndex}
+                aria-label={`Go to product ${index + 1}: ${product.name}`}
+                onClick={() => !isAnimating && goTo(index)}
                 disabled={isAnimating}
-                aria-label="Previous product"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="md"
-                className="p-2"
-                onClick={goToNext}
-                disabled={isAnimating}
-                aria-label="Next product"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              </Button>
-            </div>
+                className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  index === activeIndex ? "w-8 bg-primary" : "w-2.5 bg-border-medium hover:bg-primary/50"
+                }`}
+              />
+            ))}
           </div>
+
+          <Button
+            variant="outline"
+            size="md"
+            onClick={goToNext}
+            disabled={isAnimating}
+            aria-label="Next product"
+            className="rounded-full p-3"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </Button>
+        </div>
+
+        <p className="mt-4 text-center text-sm text-text-muted" aria-live="polite">
+          {activeIndex + 1} of {total} — {active.name}
+          {active.brand ? ` · ${active.brand}` : ""}
+        </p>
+      </div>
     </Section>
   );
 }

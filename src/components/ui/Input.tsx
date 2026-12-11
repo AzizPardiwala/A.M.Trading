@@ -26,9 +26,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={`
-            w-full rounded-lg border transition-colors
+            w-full rounded-lg border px-4 py-3 text-[15px] shadow-[inset_0_1px_2px_rgba(20,37,29,0.04)] transition-all
             bg-input-bg text-text-primary placeholder:text-text-muted
-            focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-border-focus
+            hover:border-border-medium
+            focus:outline-none focus:ring-2 focus:ring-border-focus focus:border-border-focus focus:bg-white
             disabled:opacity-50 disabled:cursor-not-allowed
             ${error ? "border-error focus:ring-error focus:border-error" : "border-input-border"}
             ${className}

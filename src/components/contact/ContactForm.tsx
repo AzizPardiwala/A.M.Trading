@@ -319,11 +319,13 @@ export function ContactForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-8" noValidate>
       {/* Honeypot field - hidden from users but visible to bots */}
       <input type="text" name="website" id="website" autoComplete="off" tabIndex={-1} style={{ display: "none" }} aria-hidden="true" />
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      <fieldset className="space-y-5 rounded-xl border border-border-light bg-white p-6 shadow-[0_2px_12px_-6px_rgba(20,37,29,0.10)] sm:p-7">
+        <legend className="px-2 text-sm font-semibold uppercase tracking-[0.14em] text-primary">Your details</legend>
+      <div className="grid sm:grid-cols-2 gap-5">
         <label className="flex flex-col gap-1.5">
           <span className="text-body-sm font-medium text-text-primary">Your Name <span className="text-error" aria-hidden="true">*</span></span>
           <Input
@@ -407,7 +409,10 @@ export function ContactForm() {
           {errors.whatsappNumber && <p id="whatsapp-error" className="text-body-sm text-error" role="alert">{errors.whatsappNumber}</p>}
         </label>
       </div>
+      </fieldset>
 
+      <fieldset className="space-y-5 rounded-xl border border-border-light bg-white p-6 shadow-[0_2px_12px_-6px_rgba(20,37,29,0.10)] sm:p-7">
+        <legend className="px-2 text-sm font-semibold uppercase tracking-[0.14em] text-primary">Your enquiry</legend>
       <label className="flex flex-col gap-1.5">
         <span className="text-body-sm font-medium text-text-primary">Product Interests</span>
         <MultiSelect
@@ -529,8 +534,14 @@ export function ContactForm() {
         )}
       </div>
 
-      <p className="text-body-sm text-center text-text-muted">
-        By submitting this form, you agree to us processing your data to respond to your enquiry. See our <a href="/privacy" className="underline hover:text-accent">Privacy Policy</a>.
+      </fieldset>
+
+      <p className="text-center text-sm leading-relaxed text-text-muted">
+        By submitting this form, you agree to us processing your data to respond to your enquiry. See our{" "}
+        <a href="/privacy" className="font-medium text-primary underline-offset-4 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+          Privacy Policy
+        </a>
+        .
       </p>
     </form>
   );

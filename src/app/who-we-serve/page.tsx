@@ -3,6 +3,15 @@ import { Container } from "@/components/ui/Container";
 import { SectionContent } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
+import {
+  BakeryIcon,
+  CafeIcon,
+  RestaurantIcon,
+  HotelIcon,
+  CateringIcon,
+  RetailIcon,
+} from "@/components/brand/SectorIcons";
+import type { ComponentType } from "react";
 
 export const metadata: Metadata = {
   title: "Who We Serve — A.M. Trading",
@@ -33,44 +42,57 @@ export const metadata: Metadata = {
   },
 };
 
-const customerTypes = [
-  { id: "bakeries", name: "Bakeries", icon: "🍞", description: "Syrups, fondant, cream, frozen fruits and bakery ingredients for daily production." },
-  { id: "cafes", name: "Cafés", icon: "☕", description: "Coffee syrups, dairy, sauces and frozen treats for specialty drinks and light bites." },
-  { id: "restaurants", name: "Restaurants", icon: "🍽️", description: "Cheese, sauces, frozen ingredients and premium dairy for professional kitchens." },
-  { id: "hotels", name: "Hotels", icon: "🏨", description: "Bulk dairy, frozen foods, breakfast ingredients and catering supplies at scale." },
-  { id: "catering", name: "Catering", icon: "🚚", description: "Bulk ingredients, frozen foods, sauces and dairy for events and functions." },
-  { id: "retailers", name: "Food Retailers", icon: "🏪", description: "Wholesale supply of premium branded products for resale." },
+interface CustomerType {
+  id: string;
+  name: string;
+  description: string;
+  Icon: ComponentType<{ className?: string }>;
+}
+
+const customerTypes: CustomerType[] = [
+  { id: "bakeries", name: "Bakeries", Icon: BakeryIcon, description: "Syrups, fondant, cream, frozen fruits and bakery ingredients for daily production." },
+  { id: "cafes", name: "Cafés", Icon: CafeIcon, description: "Coffee syrups, dairy, sauces and frozen treats for specialty drinks and light bites." },
+  { id: "restaurants", name: "Restaurants", Icon: RestaurantIcon, description: "Cheese, sauces, frozen ingredients and premium dairy for professional kitchens." },
+  { id: "hotels", name: "Hotels", Icon: HotelIcon, description: "Bulk dairy, frozen foods, breakfast ingredients and catering supplies at scale." },
+  { id: "catering", name: "Catering Businesses", Icon: CateringIcon, description: "Bulk ingredients, frozen foods, sauces and dairy for events and functions." },
+  { id: "retailers", name: "Food Retailers", Icon: RetailIcon, description: "Wholesale supply of premium branded products for resale." },
 ];
 
 export default function WhoWeServePage() {
   return (
     <Container size="xl">
       <section className="py-16 lg:py-24" aria-labelledby="serve-heading">
-        <header className="text-center max-w-3xl mx-auto mb-16">
-          <span className="inline-block px-4 py-1.5 text-xs font-medium text-accent bg-accent/10 rounded-full mb-4">
+        <header className="mx-auto mb-16 max-w-3xl text-center">
+          <span className="mb-4 inline-block rounded-full bg-accent/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent">
             Our Customers
           </span>
-          <h1 id="serve-heading" className="text-display font-semibold text-text-primary mb-6">
+          <h1 id="serve-heading" className="font-display text-5xl font-semibold tracking-tight text-text-primary lg:text-6xl">
             Who We Serve
           </h1>
-          <p className="text-body-lg text-text-secondary max-w-2xl mx-auto">
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary">
             We supply professional food businesses with a comprehensive range of premium products.
           </p>
         </header>
 
         <SectionContent columns={3} gap="lg">
-          {customerTypes.map((type) => (
-            <div
-              key={type.id}
-              className="bg-surface-elevated rounded-2xl p-8 border border-border-light text-center hover:border-accent/50 hover:shadow-xl transition-all duration-500"
-            >
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-surface mb-6 text-4xl" aria-hidden="true">
-                {type.icon}
+          {customerTypes.map((type) => {
+            const Icon = type.Icon;
+            return (
+              <div
+                key={type.id}
+                className="group rounded-xl border border-border-light bg-white p-8 text-center shadow-[0_2px_12px_-6px_rgba(20,37,29,0.12)] transition-all duration-300 hover:border-accent/60 hover:shadow-[0_20px_40px_-16px_rgba(20,37,29,0.22)]"
+              >
+                <div
+                  className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-surface text-primary ring-1 ring-border-light transition-colors duration-300 group-hover:bg-primary group-hover:text-white"
+                  aria-hidden="true"
+                >
+                  <Icon className="h-8 w-8" />
+                </div>
+                <h2 className="mt-6 font-display text-xl font-semibold text-text-primary">{type.name}</h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-text-secondary">{type.description}</p>
               </div>
-              <h2 className="text-heading-3 font-semibold text-text-primary mb-3">{type.name}</h2>
-              <p className="text-body-sm text-text-muted leading-relaxed">{type.description}</p>
-            </div>
-          ))}
+            );
+          })}
         </SectionContent>
 
         <div className="mt-12 text-center">

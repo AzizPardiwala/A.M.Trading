@@ -94,7 +94,6 @@ export function FeaturedProducts() {
   };
   return (
     <Section size="xl" background="surface" className="relative">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--color-primary)_0%,_transparent_60%)] opacity-3 pointer-events-none" aria-hidden="true" />
 
       <SectionHeader
         label="Featured Selection"

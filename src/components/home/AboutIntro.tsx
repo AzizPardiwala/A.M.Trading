@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 export function AboutIntro() {
   return (
     <Section size="xl" background="surface" className="relative">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--color-primary)_0%,_transparent_60%)] opacity-3 pointer-events-none" aria-hidden="true" />
 
       <SectionHeader
         label="Our Story"
@@ -21,7 +20,7 @@ export function AboutIntro() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
         >
-          <h3 className="text-heading-2 font-semibold text-text-primary mb-6">
+          <h3 className="font-display text-3xl font-semibold tracking-tight text-text-primary mb-6 lg:text-4xl">
             A Family Business Built on Trust
           </h3>
           <div className="space-y-5 text-text-secondary leading-relaxed">
@@ -45,9 +44,9 @@ export function AboutIntro() {
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.1 }}
-          className="bg-surface-elevated rounded-2xl p-8 border border-border-light"
+          className="rounded-xl border border-border-light bg-white p-8 shadow-[0_2px_12px_-6px_rgba(20,37,29,0.12)]"
         >
-          <h4 className="text-heading-3 font-semibold text-text-primary mb-6">
+          <h4 className="font-display text-xl font-semibold text-text-primary mb-6">
             Our Approach
           </h4>
           <dl className="space-y-5">

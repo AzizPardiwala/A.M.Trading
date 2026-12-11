@@ -1,4 +1,29 @@
 @import "tailwindcss";
+@source "../../src";
+
+/* Tailwind v4 theme: expose brand tokens as utilities (bg-primary, bg-background, …).
+   Without @theme, utilities referenced in classNames are never generated. */
+@theme {
+  --color-primary: #14251D;
+  --color-primary-hover: #1a3328;
+  --color-secondary: #F4F0E6;
+  --color-accent: #D5A45C;
+  --color-accent-hover: #e0b87a;
+  --color-background: #FFFFFF;
+  --color-surface: #F4F0E6;
+  --color-surface-elevated: #FFFFFF;
+  --color-text-primary: #14251D;
+  --color-text-secondary: #4a5a4f;
+  --color-text-muted: #6b7b70;
+  --color-text-inverse: #FFFFFF;
+  --color-text-on-accent: #14251D;
+  --color-border-light: rgba(20, 37, 29, 0.1);
+  --color-border-medium: rgba(20, 37, 29, 0.2);
+  --color-border-focus: #D5A45C;
+  --color-success: #2d7d32;
+  --color-warning: #f57c00;
+  --color-error: #c62828;
+}
 
 /* A.M. Trading Design Tokens - Brand Palette */
 :root {
@@ -119,31 +144,35 @@
   --z-toast: 600;
 }
 
-/* Base Styles */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* Base Styles — layered so Tailwind utilities (later layers) win over resets.
+   Unlayered rules outrank @layer utilities in the cascade, which silently
+   killed margin/padding utilities such as mx-auto. */
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
   }
-}
 
-body {
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-  background-color: var(--color-background);
-  color: var(--color-text-primary);
-  line-height: var(--leading-normal);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    line-height: var(--leading-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }
 
 /* Focus Visible - Accessibility */

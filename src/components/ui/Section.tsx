@@ -86,7 +86,11 @@ export function SectionHeader({
         {title}
       </h2>
       {description && (
-        <p className="text-body-lg text-text-secondary max-w-2xl">
+        <p
+          className={`text-body-lg text-text-secondary ${
+            align === "center" ? "mx-auto max-w-2xl" : "max-w-2xl"
+          }`}
+        >
           {description}
         </p>
       )}

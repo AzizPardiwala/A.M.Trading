@@ -231,6 +231,18 @@ Root cause was application-level (permanent null gate), not an OpenNext/workerd 
 | Pages `/products`, `/products/category/syrups`, `/contact`, `/about`, `/who-we-serve`, `/distribution` | ✅ 200 + headings render (products data 503 expected without D1 binding) |
 | CSP/security headers on preview | ✅ nonce CSP + HSTS/DENY/nosniff/referrer/permissions present |
 
+
+### 2.15.5 Premium Redesign Visual Verification
+
+| Check | Result |
+|---|---|
+| Homepage desktop (1440px) | ✅ Editorial hero + collage panel + centred coverflow carousel + category grid render; forest/ivory/gold palette correct |
+| Homepage mobile (390px) | ✅ Stacked hero, full-width CTAs, no horizontal overflow |
+| Carousel interaction | ✅ Next advances active slide (live region "4 of 8 — Tomato & Basil Sauce · Mutti"), dots/arrows/keyboard/swipe wired, reduced-motion respected |
+| Products / category / contact pages | ✅ 200, headings + header/footer render, footer forest-green `rgb(20,37,29)` |
+
+Screenshots: `/tmp/qa-home1440.png`, `/tmp/qa-home390.png`, `/tmp/qa-carousel.png`, `/tmp/qa-products1440.png`, `/tmp/qa-category1440.png`, `/tmp/qa-contact1440.png`.
+
 ### 2.15.2 Phase 16 SEO Runtime Evidence (workerd)
 
 | Test | Result |
