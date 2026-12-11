@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -29,37 +29,44 @@ const placeholderProducts: CarouselProduct[] = [
   { id: "8", name: "Vanilla Bean Syrup", brand: "Monin", category: "Syrups & Crushes", featured: false, imageUrl: "/placeholder-product.svg", imageAlt: "Vanilla Bean Syrup bottle (placeholder)" },
 ];
 
-const VISIBLE = 5;
+const VISIBLE_RANGE = 2; // show active ±1 fully, ±2 peek
+
+function spacingForWidth(w: number): number {
+  if (w < 640) return 200;
+  if (w < 1024) return 270;
+  return 330;
+}
 
 export function SignatureCarousel() {
   const [activeIndex, setActiveIndex] = useState(2);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [direction, setDirection] = useState(0);
+  const [spacing, setSpacing] = useState(330);
   const reduceMotion = useReducedMotion();
-  const touchStartX = useRef<number | null>(null);
+
+  // Responsive spacing: SSR renders desktop default (330); client corrects
+  // on mount + resize. No window read during render → no hydration mismatch.
+  useEffect(() => {
+    const update = () => setSpacing(spacingForWidth(window.innerWidth));
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   const total = placeholderProducts.length;
 
   const goTo = useCallback(
     (next: number) => {
-      if (isAnimating) return;
-      setIsAnimating(true);
-      setActiveIndex(((next % total) + total) % total);
-      setTimeout(() => setIsAnimating(false), reduceMotion ? 0 : 450);
+      setActiveIndex((prev) => {
+        const normalized = ((next % total) + total) % total;
+        setDirection(normalized > prev ? 1 : normalized < prev ? -1 : 0);
+        return normalized;
+      });
     },
-    [isAnimating, reduceMotion, total]
+    [total]
   );
 
   const goToNext = useCallback(() => goTo(activeIndex + 1), [goTo, activeIndex]);
   const goToPrev = useCallback(() => goTo(activeIndex - 1), [goTo, activeIndex]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") goToNext();
-      if (e.key === "ArrowLeft") goToPrev();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [goToNext, goToPrev]);
 
   const getOffset = (index: number) => {
     let rel = index - activeIndex;
@@ -70,12 +77,16 @@ export function SignatureCarousel() {
 
   const active = placeholderProducts[activeIndex];
 
+  const spring = reduceMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 260, damping: 30, mass: 0.9 };
+
   return (
     <Section size="xl" background="default" className="relative overflow-hidden">
       <SectionHeader
         label="Signature Range"
         title="Featured Selection"
-        description="Curated premium products hand-picked for professional kitchens. Use the arrows or swipe to explore."
+        description="Curated premium products hand-picked for professional kitchens. Browse with arrows, keys, swipe or drag."
         align="center"
       />
 
@@ -83,42 +94,54 @@ export function SignatureCarousel() {
         role="region"
         aria-roledescription="carousel"
         aria-label="Featured products carousel"
-        className="relative mx-auto w-full max-w-6xl"
-        onTouchStart={(e) => {
-          touchStartX.current = e.touches[0].clientX;
-        }}
-        onTouchEnd={(e) => {
-          if (touchStartX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchStartX.current;
-          touchStartX.current = null;
-          if (Math.abs(dx) < 40) return;
-          if (dx < 0) goToNext();
-          else goToPrev();
+        className="relative mx-auto w-full max-w-7xl"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            goToNext();
+          }
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            goToPrev();
+          }
         }}
       >
-        {/* Stage: centered coverflow — active card dead-center via left-1/2 -translate-x-1/2 */}
-        <div className="relative flex h-[420px] items-center justify-center sm:h-[460px] lg:h-[500px]" style={{ perspective: "1200px" }}>
-          <AnimatePresence mode="popLayout">
+        {/* Stage — tall enough for cards + shadow, neighbours always in frame */}
+        <div
+          className="relative h-[430px] sm:h-[480px] lg:h-[520px]"
+          style={{ perspective: "1400px" }}
+        >
+          <AnimatePresence initial={false} custom={direction}>
             {placeholderProducts.map((product, index) => {
               const offset = getOffset(index);
               const abs = Math.abs(offset);
-              if (abs > 2) return null;
+              if (abs > VISIBLE_RANGE) return null;
               const isActive = offset === 0;
+
               return (
                 <motion.article
                   key={product.id}
-                  layout={!reduceMotion}
-                  initial={false}
+                  custom={direction}
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.82 }}
                   animate={{
-                    x: `calc(-50% + ${offset * (typeof window !== "undefined" && window.innerWidth < 640 ? 170 : 330)}px)`,
-                    scale: 1 - abs * 0.08,
-                    opacity: 1 - abs * 0.18,
-                    rotateY: -offset * 18,
-                    zIndex: 10 - abs,
+                    x: `calc(-50% + ${offset * spacing}px)`,
+                    scale: isActive ? 1 : 1 - abs * 0.12,
+                    opacity: 1 - abs * 0.22,
+                    rotateY: -offset * 14,
+                    zIndex: 20 - abs,
                   }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ position: "absolute", left: "50%", top: "50%", y: "-50%", perspective: "1200px" }}
-                  className="w-[260px] sm:w-[300px] lg:w-[320px]"
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8, transition: { duration: 0.25 } }}
+                  transition={spring}
+                  drag={isActive ? false : "x"}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.6}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -60) goToNext();
+                    else if (info.offset.x > 60) goToPrev();
+                  }}
+                  style={{ position: "absolute", left: "50%", top: "50%", y: "-50%" }}
+                  className="w-[250px] sm:w-[290px] lg:w-[320px]"
                   role="group"
                   aria-roledescription="slide"
                   aria-label={`${index + 1} of ${total}: ${product.name}`}
@@ -133,21 +156,29 @@ export function SignatureCarousel() {
                         goTo(index);
                       }
                     }}
-                    className="block overflow-hidden rounded-2xl border border-border-light bg-white shadow-[0_24px_48px_-20px_rgba(20,37,29,0.28)] transition-shadow hover:shadow-[0_32px_64px_-20px_rgba(20,37,29,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className={`block overflow-hidden rounded-2xl border bg-white transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                      isActive
+                        ? "border-border-light shadow-[0_32px_64px_-20px_rgba(20,37,29,0.35)]"
+                        : "border-border-light/70 shadow-[0_16px_36px_-16px_rgba(20,37,29,0.22)] hover:shadow-[0_24px_48px_-16px_rgba(20,37,29,0.30)]"
+                    }`}
                   >
                     <div className="relative aspect-square bg-surface">
                       <Image
                         src={product.imageUrl ?? "/placeholder-product.svg"}
                         alt={product.imageAlt ?? product.name}
                         fill
-                        sizes="(max-width: 640px) 260px, 320px"
+                        sizes="(max-width: 640px) 250px, 320px"
                         className="object-cover"
                         loading="lazy"
+                        draggable={false}
                       />
                       {product.featured && (
-                        <span className="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-text-on-accent">
+                        <span className="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-text-on-accent shadow-sm">
                           Featured
                         </span>
+                      )}
+                      {!isActive && (
+                        <span className="absolute inset-0 bg-white/25" aria-hidden="true" />
                       )}
                     </div>
                     <div className="space-y-1 p-5">
@@ -160,6 +191,11 @@ export function SignatureCarousel() {
                       {product.brand && (
                         <p className="text-sm text-text-secondary">{product.brand}</p>
                       )}
+                      {isActive && (
+                        <p className="pt-1 text-sm font-medium text-primary">
+                          View in catalogue →
+                        </p>
+                      )}
                     </div>
                   </Link>
                 </motion.article>
@@ -169,14 +205,13 @@ export function SignatureCarousel() {
         </div>
 
         {/* Controls */}
-        <div className="mt-2 flex items-center justify-center gap-4">
+        <div className="mt-4 flex items-center justify-center gap-4">
           <Button
             variant="outline"
             size="md"
             onClick={goToPrev}
-            disabled={isAnimating}
             aria-label="Previous product"
-            className="rounded-full p-3"
+            className="rounded-full p-3 shadow-sm transition-transform hover:scale-105 active:scale-95"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </Button>
@@ -189,10 +224,9 @@ export function SignatureCarousel() {
                 role="tab"
                 aria-selected={index === activeIndex}
                 aria-label={`Go to product ${index + 1}: ${product.name}`}
-                onClick={() => !isAnimating && goTo(index)}
-                disabled={isAnimating}
+                onClick={() => goTo(index)}
                 className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                  index === activeIndex ? "w-8 bg-primary" : "w-2.5 bg-border-medium hover:bg-primary/50"
+                  index === activeIndex ? "w-9 bg-primary" : "w-2.5 bg-border-medium hover:bg-primary/50"
                 }`}
               />
             ))}
@@ -202,9 +236,8 @@ export function SignatureCarousel() {
             variant="outline"
             size="md"
             onClick={goToNext}
-            disabled={isAnimating}
             aria-label="Next product"
-            className="rounded-full p-3"
+            className="rounded-full p-3 shadow-sm transition-transform hover:scale-105 active:scale-95"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </Button>
