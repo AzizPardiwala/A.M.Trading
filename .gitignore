@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# OpenNext Cloudflare
+/.open-next/
+
 # production
 /build
 
@@ -32,6 +35,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +43,24 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Cloudflare
+wrangler.toml.local
+*.log
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.claude/
+.wrangler/
+.env.local
+.env
+test-results/

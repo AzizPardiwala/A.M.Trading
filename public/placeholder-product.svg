@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Placeholder product image">
+  <rect width="400" height="400" fill="#F4F0E6"/>
+  <rect x="150" y="150" width="100" height="100" rx="8" fill="#D5A45C" opacity="0.3"/>
+  <text x="200" y="280" font-family="system-ui, sans-serif" font-size="14" fill="#6b7b70" text-anchor="middle" font-weight="500">Placeholder Image</text>
+  <text x="200" y="300" font-family="system-ui, sans-serif" font-size="12" fill="#6b7b70" text-anchor="middle" font-weight="400">A.M. Trading — Development Placeholder</text>
+</svg>

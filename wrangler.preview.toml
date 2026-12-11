@@ -1,0 +1,24 @@
+# Isolated preview config for hydration verification (Phase 17 follow-up).
+# Deliberately NO production bindings: no D1, no R2, no Images, no secrets.
+# Homepage renders from static placeholders; DB-backed APIs degrade gracefully.
+name = "am-trading-preview"
+main = ".open-next/worker.js"
+compatibility_date = "2024-11-25"
+compatibility_flags = ["nodejs_compat"]
+
+[build]
+command = "npx opennextjs-cloudflare build -c wrangler.preview.toml"
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+
+[vars]
+NEXT_TELEMETRY_DISABLED = "1"
+# NEXT_PUBLIC_APP_URL is embedded at BUILD time (documented below); the
+# preview build must be rebuilt with the temp workers.dev origin if a
+# canonical URL is needed. Left unset here so metadata falls back to the
+# example.com placeholder rather than embedding a wrong production URL.
