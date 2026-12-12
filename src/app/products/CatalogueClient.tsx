@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductFilters } from "@/components/product/ProductFilters";
 import { useBulkEnquiry } from "@/lib/bulk-enquiry";
+import { SectionHeader } from "@/components/ui/Section";
 
 interface Product {
   id: string;
@@ -227,10 +228,12 @@ export function CatalogueClient() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent" />
-        <span className="sr-only">Loading products...</span>
-      </div>
+      <Container size="xl">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent" />
+          <span className="sr-only">Loading products...</span>
+        </div>
+      </Container>
     );
   }
 
@@ -250,7 +253,12 @@ export function CatalogueClient() {
   return (
     <Container size="xl">
       <section className="py-16 lg:py-24" aria-labelledby="catalogue-heading">
-        <header className="text-center max-w-3xl mx-auto mb-12">
+        <motion.header
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="text-center max-w-3xl mx-auto mb-12"
+        >
           <span className="inline-block px-4 py-1.5 text-xs font-medium text-accent bg-accent/10 rounded-full mb-4">
             Our Catalogue
           </span>
@@ -261,7 +269,7 @@ export function CatalogueClient() {
             Browse our complete range of premium food products for professional kitchens.
             Use the filters to narrow down your selection.
           </p>
-        </header>
+        </motion.header>
 
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Filters Sidebar */}
@@ -467,7 +475,12 @@ export function CatalogueClient() {
 
             {/* Results */}
             {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4 }}
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8"
+              >
                 {filteredProducts.map((product, index) => (
                   <motion.div
                     key={product.id}
@@ -499,7 +512,7 @@ export function CatalogueClient() {
                     />
                   </motion.div>
                 ))}
-              </div>
+              </motion.div>
             ) : (
               <div className="text-center py-16">
                 <p className="text-body text-text-secondary mb-2">

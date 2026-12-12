@@ -12,6 +12,7 @@ import {
   RetailIcon,
 } from "@/components/brand/SectorIcons";
 import type { ComponentType } from "react";
+import { motion } from "framer-motion";
 
 export const metadata: Metadata = {
   title: "Who We Serve — A.M. Trading",
@@ -62,7 +63,12 @@ export default function WhoWeServePage() {
   return (
     <Container size="xl">
       <section className="py-16 lg:py-24" aria-labelledby="serve-heading">
-        <header className="mx-auto mb-16 max-w-3xl text-center">
+        <motion.header
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="mx-auto mb-16 max-w-3xl text-center"
+        >
           <span className="mb-4 inline-block rounded-full bg-accent/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent">
             Our Customers
           </span>
@@ -72,14 +78,17 @@ export default function WhoWeServePage() {
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary">
             We supply professional food businesses with a comprehensive range of premium products.
           </p>
-        </header>
+        </motion.header>
 
         <SectionContent columns={3} gap="lg">
-          {customerTypes.map((type) => {
+          {customerTypes.map((type, index) => {
             const Icon = type.Icon;
             return (
-              <div
+              <motion.div
                 key={type.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.08, ease: "easeOut" }}
                 className="group rounded-xl border border-border-light bg-white p-8 text-center shadow-[0_2px_12px_-6px_rgba(20,37,29,0.12)] transition-all duration-300 hover:border-accent/60 hover:shadow-[0_20px_40px_-16px_rgba(20,37,29,0.22)]"
               >
                 <div
@@ -90,16 +99,21 @@ export default function WhoWeServePage() {
                 </div>
                 <h2 className="mt-6 font-display text-xl font-semibold text-text-primary">{type.name}</h2>
                 <p className="mt-3 text-[15px] leading-relaxed text-text-secondary">{type.description}</p>
-              </div>
+              </motion.div>
             );
           })}
         </SectionContent>
 
-        <div className="mt-12 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
+          className="mt-12 text-center"
+        >
           <Button variant="primary" size="lg" asChild>
             <Link href="/contact">Enquire About Wholesale</Link>
           </Button>
-        </div>
+        </motion.div>
       </section>
     </Container>
   );

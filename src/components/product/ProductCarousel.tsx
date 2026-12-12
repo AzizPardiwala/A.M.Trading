@@ -40,6 +40,16 @@ function spacingForWidth(w: number): number {
   return 330;
 }
 
+function getSpringConfig(reduceMotion: boolean | null) {
+  if (reduceMotion) return { duration: 0 };
+  return {
+    type: "spring" as const,
+    stiffness: 260,
+    damping: 30,
+    mass: 0.9,
+  };
+}
+
 export function ProductCarousel({
   products,
   title = "Products",
@@ -104,9 +114,7 @@ export function ProductCarousel({
 
   const active = products[activeIndex];
 
-  const spring = reduceMotion
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 260, damping: 30, mass: 0.9 };
+  const spring = getSpringConfig(reduceMotion);
 
   return (
     <Section size="xl" background="default" className={`relative ${className}`}>
@@ -146,7 +154,7 @@ export function ProductCarousel({
         {/* Stage — tall enough for cards + shadow, neighbours always in frame */}
         <div
           className="relative h-[430px] sm:h-[480px] lg:h-[520px]"
-          style={{ perspective: "1400px" }}
+          style={{ perspective: "var(--carousel-perspective)" }}
         >
           <AnimatePresence initial={false} custom={direction}>
             {products.map((product, index) => {
@@ -181,7 +189,7 @@ export function ProductCarousel({
                     else if (info.offset.x > 60) goToPrev();
                   }}
                   style={{ position: "absolute", left: "50%", top: "50%", y: "-50%" }}
-                  className="w-[250px] sm:w-[290px] lg:w-[320px]"
+                  className="w-[var(--carousel-card-width-base)] sm:w-[var(--carousel-card-width-sm)] lg:w-[var(--carousel-card-width-lg)]"
                   role="group"
                   aria-roledescription="slide"
                   aria-label={`${index + 1} of ${total}: ${product.name}`}

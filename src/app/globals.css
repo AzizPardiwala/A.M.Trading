@@ -23,6 +23,57 @@
   --color-success: #2d7d32;
   --color-warning: #f57c00;
   --color-error: #c62828;
+
+  /* Breakpoints */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* Container */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1536px;
+
+  /* Font Families */
+  --font-display: "Playfair Display", serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Icon Sizes */
+  --icon-xs: 12px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 32px;
+  --icon-2xl: 48px;
+
+  /* Carousel */
+  --carousel-visible-range: 2;
+  --carousel-perspective: 1400px;
+  --carousel-card-width-base: 250px;
+  --carousel-card-width-sm: 290px;
+  --carousel-card-width-lg: 320px;
+
+  /* Spring Physics */
+  --spring-stiffness: 260;
+  --spring-damping: 30;
+  --spring-mass: 0.9;
+
+  /* Letter Spacing */
+  --tracking-tight: -0.02em;
+  --tracking-tighter: -0.03em;
+  --tracking-wide: 0.02em;
+  --tracking-wider: 0.04em;
+  --tracking-ultra: 0.28em;
+
+  /* Animation Easing */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 /* A.M. Trading Design Tokens - Brand Palette */
