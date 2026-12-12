@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { categories, Category } from "@/lib/categories";
 import Link from "next/link";
+import { CategoryCarouselClient } from "./CategoryCarouselClient";
 
 interface CategoryContentProps {
   category: Category;
@@ -64,6 +65,12 @@ export function CategoryContentClient({ category, relatedCategories }: CategoryC
             Placeholder image — Pending Business Confirmation
           </span>
         </div>
+
+        {/* Product Carousel */}
+        <CategoryCarouselClient
+          categorySlug={category.slug}
+          categoryName={category.name}
+        />
 
         {/* Category Details */}
         <section className="relative">
