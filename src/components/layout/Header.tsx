@@ -32,10 +32,10 @@ export function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-sticky transition-shadow duration-300 ${
+      className={`fixed inset-x-0 top-0 z-[300] transition-shadow duration-300 ${
         isScrolled
-          ? "bg-white/95 shadow-[0_1px_0_0_rgba(20,37,29,0.08),0_12px_32px_-16px_rgba(20,37,29,0.18)] backdrop-blur-md"
-          : "bg-white/90 backdrop-blur-md"
+          ? "bg-white shadow-[0_1px_0_0_rgba(20,37,29,0.08),0_12px_32px_-16px_rgba(20,37,29,0.18)]"
+          : "bg-white"
       } border-b border-border-light`}
       role="banner"
     >
