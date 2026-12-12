@@ -1,6 +1,10 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { categories, getCategoryBySlug } from "@/lib/categories";
+
+function safeJsonLd(obj: unknown): string {
+  return JSON.stringify(obj).replace(/</g, "\\u003c");
+}
 import { CategoryContentClient } from "./CategoryContentClient";
 
 export async function generateStaticParams() {
@@ -89,7 +93,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       {/* JSON-LD structured data - safe: built from static category data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
       <CategoryContentClient category={category} relatedCategories={relatedCategories} />
     </>

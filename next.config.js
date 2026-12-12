@@ -3,10 +3,9 @@ const nextConfig = {
   output: "standalone",
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
+      // Product images are served same-origin via /api/images/[id] (D1-validated).
+      // Remote patterns intentionally omitted: no external image hosts required.
+      // Add explicit hostnames here only for verified trusted CDNs.
     ],
     unoptimized: true,
   },

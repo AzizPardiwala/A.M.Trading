@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { requireCsrf } from "@/lib/auth";
+import { requireCsrf, requireAdminUser } from "@/lib/auth";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await requireAdminUser();
     const { id } = await params;
     const context = await getCloudflareContext({ async: true });
     const DB = context?.env?.DB;
@@ -49,6 +50,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await requireAdminUser();
     await requireCsrf(request);
 
     const { id } = await params;
@@ -79,6 +81,14 @@ export async function PUT(
       return NextResponse.json(
         { success: false, error: "Category not found" },
         { status: 404 }
+      );
+    }
+
+    // Slug hardening (F21): only URL-safe slugs; prevents stored breakout payloads.
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80) {
+      return NextResponse.json(
+        { success: false, error: "Invalid slug format" },
+        { status: 400 }
       );
     }
 
@@ -121,6 +131,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await requireAdminUser();
     await requireCsrf(request);
 
     const { id } = await params;

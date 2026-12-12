@@ -16,12 +16,9 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const active = searchParams.get("active");
 
-    let query = "SELECT id, name, slug, description, logo_url, sort_order, active FROM brands";
+    // Public API: active records only (F23/F24). Admin full-list uses /admin/api.
+    let query = "SELECT id, name, slug, description, logo_url, sort_order, active FROM brands WHERE active = 1";
     const params: (string | number)[] = [];
-
-    if (active === "true") {
-      query += " WHERE active = 1";
-    }
 
     query += " ORDER BY sort_order ASC, name ASC";
 

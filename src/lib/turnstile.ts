@@ -17,7 +17,7 @@ export interface TurnstileVerificationResult {
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 export function getTurnstileConfig(): TurnstileConfig {
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || "";
   const secretKey = process.env.TURNSTILE_SECRET_KEY || "";
   const enabled = Boolean(siteKey && secretKey);
 
@@ -32,6 +32,12 @@ export async function verifyTurnstileToken(token: string, expectedAction?: strin
   const config = getTurnstileConfig();
 
   if (!config.enabled) {
+    // Fail closed when a secret is configured but the site key is missing:
+    // silently accepting defeats CAPTCHA (F7/F18). Without any keys (local
+    // dev), keep the permissive no-op.
+    if (config.secretKey) {
+      return { success: false, error: "Turnstile misconfigured: site key missing" };
+    }
     return { success: true, error: "Turnstile not configured" };
   }
 
@@ -61,9 +67,36 @@ export async function verifyTurnstileToken(token: string, expectedAction?: strin
 
     const result = await response.json() as TurnstileVerificationResult;
 
-    // Validate hostname if present (should match our domain)
-    if (result.hostname && result.hostname !== "localhost" && !result.hostname.endsWith(".amtrading.example.com") && !result.hostname.includes("amtrading")) {
-      console.warn(`Turnstile hostname mismatch: expected amtrading domain, got ${result.hostname}`);
+    // Strict hostname validation (F14). Exact matches only.
+    // - localhost/127.0.0.1: development only (NODE_ENV !== "production")
+    // - Production hostname: derived from NEXT_PUBLIC_APP_URL
+    // No substring matching, no wildcard suffixes.
+    if (result.hostname) {
+      const isDev = process.env.NODE_ENV !== "production";
+      const expectedHost = (() => {
+        try {
+          const url = process.env.NEXT_PUBLIC_APP_URL;
+          if (!url) return null;
+          const parsed = new URL(url);
+          return parsed.hostname.toLowerCase().replace(/\.$/, "");
+        } catch {
+          return null;
+        }
+      })();
+
+      const normalized = result.hostname.toLowerCase().replace(/\.$/, "");
+      const isLocalhost = normalized === "localhost" || normalized === "127.0.0.1";
+
+      let allowed = false;
+      if (isDev && isLocalhost) {
+        allowed = true;
+      } else if (expectedHost && normalized === expectedHost) {
+        allowed = true;
+      }
+
+      if (!allowed) {
+        return { success: false, error: "Turnstile hostname mismatch" };
+      }
     }
 
     // Validate action if provided

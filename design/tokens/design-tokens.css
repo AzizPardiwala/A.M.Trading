@@ -1,0 +1,64 @@
+/* Design Tokens — A.M. Trading. Source: tokens.json (primitive → semantic → component). Do not edit; regenerate. */
+:root {
+  --color-forest-900: #14251D;
+  --color-forest-800: #1A3328;
+  --color-forest-700: #24473A;
+  --color-ivory-50: #FFFFFF;
+  --color-ivory-100: #F4F0E6;
+  --color-ivory-200: #E8E2D8;
+  --color-ivory-300: #D9D2C2;
+  --color-gold-400: #E0B87A;
+  --color-gold-500: #D5A45C;
+  --color-gold-600: #B88F4D;
+  --color-sage-500: #4A5A4F;
+  --color-sage-600: #6B7B70;
+  --color-state-success: #2D7D32;
+  --color-state-warning: #F57C00;
+  --color-state-error: #C62828;
+}
+
+:root {
+  --color-primary: #14251D;
+  --color-primaryHover: #1A3328;
+  --color-primary-hover: #1A3328;
+  --color-accent: #D5A45C;
+  --color-accentHover: #E0B87A;
+  --color-accent-hover: #E0B87A;
+  --color-background: #FFFFFF;
+  --color-surface: #F4F0E6;
+  --color-surfaceElevated: #FFFFFF;
+  --color-surface-elevated: #FFFFFF;
+  --color-textPrimary: #14251D;
+  --color-text-primary: #14251D;
+  --color-textSecondary: #4A5A4F;
+  --color-text-secondary: #4A5A4F;
+  --color-textMuted: #6B7B70;
+  --color-text-muted: #6B7B70;
+  --color-textInverse: #FFFFFF;
+  --color-text-inverse: #FFFFFF;
+  --color-textOnAccent: #14251D;
+  --color-text-on-accent: #14251D;
+  --color-borderLight: rgba(20,37,29,0.10);
+  --color-border-light: rgba(20,37,29,0.10);
+  --color-borderMedium: rgba(20,37,29,0.20);
+  --color-border-medium: rgba(20,37,29,0.20);
+  --color-borderFocus: #D5A45C;
+  --color-border-focus: #D5A45C;
+}
+
+:root {
+  --buttonPrimary-background: #14251D;
+  --buttonPrimary-text: #FFFFFF;
+  --buttonPrimary-backgroundHover: #1A3328;
+  --buttonAccent-background: #D5A45C;
+  --buttonAccent-text: #14251D;
+  --buttonAccent-backgroundHover: #E0B87A;
+  --card-background: #FFFFFF;
+  --card-border: rgba(20,37,29,0.10);
+  --card-radius: 16px;
+  --card-shadow: 0 2px 12px -6px rgba(20,37,29,0.12);
+  --card-shadowHover: 0 20px 40px -16px rgba(20,37,29,0.22);
+  --input-background: #FFFFFF;
+  --input-border: rgba(20,37,29,0.20);
+  --input-radius: 12px;
+}

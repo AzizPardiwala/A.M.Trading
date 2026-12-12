@@ -51,27 +51,15 @@ export async function POST(request: NextRequest) {
       active: number;
     }>();
 
-    if (!user) {
-      // Use constant time comparison to prevent timing attacks
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return NextResponse.json(
-        { success: false, error: "Invalid email or password" },
-        { status: 401 }
-      );
-    }
-
-    // Check if user is active
-    if (!user.active) {
-      return NextResponse.json(
-        { success: false, error: "Account is disabled" },
-        { status: 403 }
-      );
-    }
-
-    // Verify password
     const { verifyPassword } = await import("@/lib/auth");
-    const isValid = await verifyPassword(password, user.password_hash);
-    if (!isValid) {
+    // Uniform failure path (F20): unknown user, wrong password, and disabled
+    // accounts all return identical 401 after a real PBKDF2 comparison.
+    // Unknown users verify against a fixed dummy hash so timing matches.
+    const DUMMY_HASH =
+      "00000000000000000000000000000000$100000$0000000000000000000000000000000000000000000000000000000000000000";
+    const hashToVerify = user ? user.password_hash : DUMMY_HASH;
+    const isValid = await verifyPassword(password, hashToVerify);
+    if (!user || !isValid || !user.active) {
       return NextResponse.json(
         { success: false, error: "Invalid email or password" },
         { status: 401 }

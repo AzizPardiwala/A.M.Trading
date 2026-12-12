@@ -3,6 +3,16 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import { ProductDetailClient } from "./ProductDetailClient";
 
+/**
+ * Escape a JSON string for safe embedding in an HTML <script> block.
+ * JSON.stringify does not escape "<", so "</script>" in a field would
+ * terminate the element (F25/F26). Replacing < with \u003c is lossless
+ * for JSON consumers.
+ */
+function safeJsonLd(obj: unknown): string {
+  return JSON.stringify(obj).replace(/</g, "\\u003c");
+}
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
@@ -162,11 +172,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {/* JSON-LD structured data - safe: built from D1 fields, JSON.stringify escaped */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(productRecord, slug)) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(buildProductJsonLd(productRecord, slug)) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildBreadcrumbJsonLd(productRecord, slug)) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(buildBreadcrumbJsonLd(productRecord, slug)) }}
       />
       <section className="py-16 lg:py-24" aria-label="Product details">
         <ProductDetailClient product={product} relatedProducts={relatedProducts} />
