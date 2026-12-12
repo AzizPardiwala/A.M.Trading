@@ -1,6 +1,6 @@
 "use client";
 
-import { Truck, Clock, MapPin, Phone, Mail, CheckCircle, AlertCircle } from "lucide-react";
+import { Truck, Clock, MapPin, Phone, Mail, CheckCircle, AlertCircle, Store, Shield, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 
@@ -46,10 +46,37 @@ export function DistributionInfo() {
 
   return (
     <div className="space-y-8">
+      {/* Business Strategy: Shop Location + Delivery + Collection Fallback */}
+      <section aria-labelledby="shop-location-heading" className="bg-surface-elevated rounded-2xl p-6 lg:p-8 border border-border-light">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-8">
+          <div className="flex items-center gap-4 p-4 bg-primary/5 rounded-xl">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 text-primary flex-shrink-0" aria-hidden="true">
+              <Store className="h-7 w-7" />
+            </div>
+            <div>
+              <h3 className="text-heading-2 font-semibold text-text-primary">Our Shop Location</h3>
+              <p className="text-body text-text-secondary mt-1">
+                Visit our warehouse & trade counter at <strong className="text-text-primary">[Business Address — Pending Confirmation]</strong>
+              </p>
+            </div>
+          </div>
+          <div className="flex-1 border-l lg:border-l-0 lg:border-t lg:mt-8 lg:pt-8">
+            <p className="text-body-lg text-text-secondary">
+              <strong className="text-text-primary">Trade customers welcome.</strong> Walk in during business hours, browse stock, and collect orders same-day.
+            </p>
+          </div>
+          <div className="lg:w-48 flex-shrink-0">
+            <Button variant="outline" size="lg" className="w-full" asChild>
+              <Link href="/contact">Get Directions</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* Delivery Information */}
       <section aria-labelledby="delivery-info-heading">
         <h2 id="delivery-info-heading" className="text-heading-2 font-semibold text-text-primary mb-6">
-          Delivery Information
+          Delivery Service
         </h2>
         <p className="text-body text-text-secondary mb-8">
           We are finalising our delivery service details. All information below is
@@ -105,8 +132,37 @@ export function DistributionInfo() {
         </div>
       </section>
 
+      {/* Business Strategy: Delivery + Collection Fallback */}
+      <section aria-labelledby="fallback-heading" className="bg-accent/5 border border-accent/20 rounded-2xl p-6 lg:p-8">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-8">
+          <div className="flex items-start gap-4">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-accent/10 text-accent flex-shrink-0" aria-hidden="true">
+              <Shield className="h-7 w-7" />
+            </div>
+            <div>
+              <h3 id="fallback-heading" className="text-heading-2 font-semibold text-text-primary mb-2">
+                Not in a Delivery Area? Collect from Our Shop.
+              </h3>
+              <p className="text-body text-text-secondary">
+                If we don't deliver to your postcode yet, you can still access our full range.
+                Place your order online or by phone, then collect from our trade counter at your convenience.
+                Same-day collection available for stocked items.
+              </p>
+            </div>
+          </div>
+          <div className="lg:w-56 flex-shrink-0">
+            <Button variant="primary" size="lg" className="w-full" asChild>
+              <Link href="/products/category/">
+                <ArrowRight className="mr-2 h-5 w-5" aria-hidden="true" />
+                Shop & Collect
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* Delivery Enquiries */}
-      <section aria-labelledby="delivery-enquiries-heading" className="bg-surface-elevated rounded-2xl p-8 border border-border-light">
+      <section aria-labelledby="delivery-enquiries-heading" className="bg-surface-elevated rounded-2xl p-6 lg:p-8 border border-border-light">
         <h2 id="delivery-enquiries-heading" className="text-heading-2 font-semibold text-text-primary mb-6">
           Discuss Your Delivery Needs
         </h2>
