@@ -9,7 +9,7 @@ import { useBulkEnquiry } from "@/lib/bulk-enquiry";
 import { Logo } from "@/components/brand/Logo";
 
 const navigation = [
-  { name: "Products", href: "/products" },
+  { name: "What We Sell", href: "/products/category/" },
   { name: "About", href: "/about" },
   { name: "Who We Serve", href: "/who-we-serve" },
   { name: "Distribution", href: "/distribution" },
