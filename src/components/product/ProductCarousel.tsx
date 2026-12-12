@@ -19,6 +19,8 @@ export interface CarouselProduct {
   imageAlt?: string;
   featured?: boolean;
   packagingInfo?: string;
+  brandLogo?: string;
+  brandLogoAlt?: string;
 }
 
 interface ProductCarouselProps {
@@ -233,6 +235,16 @@ export function ProductCarousel({
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
                         {product.category}
                       </p>
+                      {product.brandLogo && (
+                        <div className="mb-2">
+                          <img
+                            src={product.brandLogo}
+                            alt={product.brandLogoAlt || `${product.brand} logo`}
+                            className="h-8 w-auto max-w-[100px] object-contain opacity-90 hover:opacity-100 transition-opacity duration-300"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
                       <h3 className="line-clamp-1 font-display text-lg font-semibold text-text-primary">
                         {product.name}
                       </h3>

@@ -14,6 +14,8 @@ interface CarouselProduct {
   imageAlt?: string;
   featured?: boolean;
   packagingInfo?: string;
+  brandLogo?: string;
+  brandLogoAlt?: string;
 }
 
 interface CategoryCarouselClientProps {
@@ -44,6 +46,8 @@ export function CategoryCarouselClient({ categorySlug, categoryName }: CategoryC
           imageAlt: p.image_alt ? String(p.image_alt) : undefined,
           featured: Boolean(p.featured),
           packagingInfo: p.packaging_info ? String(p.packaging_info) : undefined,
+          brandLogo: p.brand_logo ? String(p.brand_logo) : undefined,
+          brandLogoAlt: p.brand_logo_alt ? String(p.brand_logo_alt) : undefined,
         })));
       } else {
         setError(data.error || "Failed to fetch products");

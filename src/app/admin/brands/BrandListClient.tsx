@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { Plus, Search, Edit, Trash2, CheckCircle, X, Loader2 } from "lucide-react";
+import { Plus, Search, Edit, Trash2, CheckCircle, X, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -35,11 +35,10 @@ export function BrandListClient() {
     slug: "",
     description: "",
     logo_url: "",
+    logo_alt: "",
     sort_order: 0,
     active: true,
   });
-  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
-  const [submitMessage, setSubmitMessage] = useState("");
 
   const fetchBrands = useCallback(async () => {
     const controller = new AbortController();
@@ -100,13 +99,35 @@ export function BrandListClient() {
     }
 
     try {
+      // Upload logo image if file selected
+      let logoUrl = formData.logo_url;
+      const logoFile = (e.target as HTMLFormElement).elements.namedItem("logo_file") as HTMLInputElement;
+      if (logoFile?.files?.[0]) {
+        const uploadFormData = new FormData();
+        uploadFormData.append("file", logoFile.files[0]);
+        uploadFormData.append("isPrimary", "true");
+
+        const csrfToken = await fetch("/admin/api/csrf-token").then(r => r.json()).then(d => d.token);
+        const uploadResponse = await fetch("/admin/api/images", {
+          method: "POST",
+          headers: { "x-csrf-token": csrfToken },
+          body: uploadFormData,
+        });
+        const uploadData = await uploadResponse.json();
+        if (!uploadData.success) {
+          alert(uploadData.error || "Failed to upload logo");
+          return;
+        }
+        logoUrl = uploadData.data.url;
+      }
+
       const csrfToken = await fetch("/admin/api/csrf-token").then(r => r.json()).then(d => d.token);
       const url = editingBrand ? `/admin/api/brands/${editingBrand.id}` : "/admin/api/brands";
       const method = editingBrand ? "PUT" : "POST";
       const response = await fetch(`/admin/api/brands${editingBrand ? `/${editingBrand.id}` : ""}`, {
         method,
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, logo_url: formData.logo_url }),
       });
       const data = await response.json();
       if (data.success) {
@@ -120,6 +141,7 @@ export function BrandListClient() {
           slug: "",
           description: "",
           logo_url: "",
+          logo_alt: "",
           sort_order: 0,
           active: true,
         });
@@ -138,6 +160,7 @@ export function BrandListClient() {
       slug: brand.slug,
       description: brand.description || "",
       logo_url: brand.logo_url || "",
+      logo_alt: "",
       sort_order: brand.sort_order,
       active: brand.active,
     });
@@ -168,6 +191,7 @@ export function BrandListClient() {
       slug: "",
       description: "",
       logo_url: "",
+      logo_alt: "",
       sort_order: 0,
       active: true,
     });
@@ -183,6 +207,7 @@ export function BrandListClient() {
       slug: "",
       description: "",
       logo_url: "",
+      logo_alt: "",
       sort_order: 0,
       active: true,
     });
@@ -217,6 +242,7 @@ export function BrandListClient() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-border-light bg-surface">
+                <th className="text-left p-4 text-body-sm font-medium text-text-muted">Logo</th>
                 <th className="text-left p-4 text-body-sm font-medium text-text-muted">Name</th>
                 <th className="text-left p-4 text-body-sm font-medium text-text-muted">Slug</th>
                 <th className="text-left p-4 text-body-sm font-medium text-text-muted">Description</th>
@@ -230,14 +256,16 @@ export function BrandListClient() {
                 brands.map((brand, index) => (
                   <tr key={brand.id} className="border-b border-border-light hover:bg-surface/50 transition-colors">
                     <td className="p-4">
+                      {brand.logo_url && (
+                        <img
+                          src={brand.logo_url}
+                          alt=""
+                          className="w-10 h-10 rounded-lg object-cover"
+                        />
+                      )}
+                    </td>
+                    <td className="p-4">
                       <div className="flex items-center gap-4">
-                        {brand.logo_url && (
-                          <img
-                            src={brand.logo_url}
-                            alt=""
-                            className="w-10 h-10 rounded-lg object-cover"
-                          />
-                        )}
                         <div>
                           <p className="font-medium text-text-primary">{brand.name}</p>
                           <p className="text-body-sm text-text-muted">{brand.slug}</p>
@@ -280,8 +308,8 @@ export function BrandListClient() {
                 ))
               ) : (
                 <tr>
-                  <td className="p-8 text-center text-text-secondary" colSpan={6}>
-                    No brands found. Click &quot;Add Brand&quot; to create your first brand.
+                  <td className="p-8 text-center text-text-secondary" colSpan={7}>
+                    No brands found. Click "Add Brand" to create your first brand.
                   </td>
                 </tr>
               )}
@@ -289,6 +317,173 @@ export function BrandListClient() {
           </table>
         </div>
       </div>
+
+      {/* Create/Edit Modal */}
+      {(isCreating || editingBrand) && (
+        <>
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal={true}
+            aria-labelledby={editingBrand ? "edit-brand-title" : "create-brand-title"}
+          >
+            <div className="absolute inset-0 bg-black/50" onClick={handleCancel} />
+            <div className="bg-surface-elevated rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl">
+              <div className="flex items-center justify-between p-6 border-b border-border-light">
+                <h2 id={editingBrand ? "edit-brand-title" : "create-brand-title"} className="text-heading-2 font-semibold text-text-primary">
+                  {editingBrand ? "Edit Brand" : "Create Brand"}
+                </h2>
+                <button
+                  onClick={handleCancel}
+                  className="p-2 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  aria-label="Close"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
+                <div className="grid gap-6">
+                  <div className="grid sm:grid-cols-2 gap-6">
+                    <div>
+                      <label htmlFor="name" className="block text-body-sm font-medium text-text-primary mb-1.5">
+                        Name <span className="text-error">*</span>
+                      </label>
+                      <Input
+                        id="name"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleInputChange}
+                        placeholder="Brand name"
+                        required
+                        maxLength={100}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="slug" className="block text-body-sm font-medium text-text-primary mb-1.5">
+                        Slug
+                      </label>
+                      <Input
+                        id="slug"
+                        name="slug"
+                        value={formData.slug}
+                        onChange={handleInputChange}
+                        placeholder="auto-generated from name"
+                        disabled
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="description" className="block text-body-sm font-medium text-text-primary mb-1.5">
+                      Description
+                    </label>
+                    <Textarea
+                      id="description"
+                      name="description"
+                      value={formData.description}
+                      onChange={handleInputChange}
+                      placeholder="Brand description"
+                      rows={3}
+                      maxLength={500}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="logo_file" className="block text-body-sm font-medium text-text-primary mb-1.5">
+                      Logo Image
+                    </label>
+                    <div className="flex items-center gap-4">
+                      <label
+                        htmlFor="logo_file"
+                        className="flex items-center gap-3 rounded-xl border-2 border-dashed border-border-medium bg-surface/50 p-4 cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
+                      >
+                        <Upload className="h-6 w-6 text-text-muted" aria-hidden="true" />
+                        <div className="text-left">
+                          <p className="text-body font-medium text-text-primary">Upload Logo</p>
+                          <p className="text-body-sm text-text-muted">PNG, JPG, WebP up to 5MB</p>
+                        </div>
+                      </label>
+                      <input
+                        id="logo_file"
+                        name="logo_file"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        onChange={(e) => setFormData({ ...formData, logo_alt: e.target.files?.[0]?.name ?? "" })}
+                      />
+                    </div>
+                    {formData.logo_url && (
+                      <div className="mt-3">
+                        <p className="text-body-sm text-text-muted mb-1">Current logo:</p>
+                        <img src={formData.logo_url} alt={formData.logo_alt || "Brand logo"} className="h-16 w-auto rounded-lg object-contain border border-border-light" />
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, logo_url: "", logo_alt: "" })}
+                          className="text-sm text-error hover:underline mt-1"
+                        >
+                          Remove logo
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="logo_alt" className="block text-body-sm font-medium text-text-primary mb-1.5">
+                      Logo Alt Text
+                    </label>
+                    <Input
+                      id="logo_alt"
+                      name="logo_alt"
+                      value={formData.logo_alt}
+                      onChange={handleInputChange}
+                      placeholder="Alt text for accessibility"
+                      disabled={!formData.logo_url}
+                    />
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-6">
+                    <div>
+                      <label htmlFor="sort_order" className="block text-body-sm font-medium text-text-primary mb-1.5">
+                        Sort Order
+                      </label>
+                      <Input
+                        id="sort_order"
+                        name="sort_order"
+                        type="number"
+                        value={formData.sort_order}
+                        onChange={handleInputChange}
+                        min="0"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="active" className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          id="active"
+                          name="active"
+                          checked={formData.active}
+                          onChange={handleInputChange}
+                          className="h-4 w-4 rounded border-border-medium text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                        />
+                        <label htmlFor="active" className="text-body-sm font-medium text-text-primary">Active</label>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-border-light">
+                  <Button variant="outline" size="md" onClick={handleCancel} className="flex-1">
+                    Cancel
+                  </Button>
+                  <Button type="submit" variant="primary" size="lg" disabled={!formData.name || !formData.slug} className="flex-1">
+                    {editingBrand ? "Update Brand" : "Create Brand"}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

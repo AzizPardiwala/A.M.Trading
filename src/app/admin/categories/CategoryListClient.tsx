@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { Plus, Search, Edit, Trash2, CheckCircle, X, Loader2 } from "lucide-react";
+import { Plus, Search, Edit, Trash2, CheckCircle, X, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -13,6 +13,7 @@ interface Category {
   slug: string;
   description?: string;
   image_url?: string;
+  image_alt?: string;
   sort_order: number;
   active: boolean;
   created_at: string;
@@ -35,6 +36,7 @@ export function CategoryListClient() {
     slug: "",
     description: "",
     image_url: "",
+    image_alt: "",
     sort_order: 0,
     active: true,
   });
@@ -100,13 +102,35 @@ export function CategoryListClient() {
     }
 
     try {
+      // Upload image if file selected
+      let imageUrl = formData.image_url;
+      const imageFile = (e.target as HTMLFormElement).elements.namedItem("image_file") as HTMLInputElement;
+      if (imageFile?.files?.[0]) {
+        const uploadFormData = new FormData();
+        uploadFormData.append("file", imageFile.files[0]);
+        uploadFormData.append("isPrimary", "true");
+
+        const csrfToken = await fetch("/admin/api/csrf-token").then(r => r.json()).then(d => d.token);
+        const uploadResponse = await fetch("/admin/api/images", {
+          method: "POST",
+          headers: { "x-csrf-token": csrfToken },
+          body: uploadFormData,
+        });
+        const uploadData = await uploadResponse.json();
+        if (!uploadData.success) {
+          alert(uploadData.error || "Failed to upload image");
+          return;
+        }
+        imageUrl = uploadData.data.url;
+      }
+
       const csrfToken = await fetch("/admin/api/csrf-token").then(r => r.json()).then(d => d.token);
       const url = editingCategory ? `/admin/api/categories/${editingCategory.id}` : "/admin/api/categories";
       const method = editingCategory ? "PUT" : "POST";
       const response = await fetch(`/admin/api/categories${editingCategory ? `/${editingCategory.id}` : ""}`, {
         method,
         headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, image_url: formData.image_url }),
       });
       const data = await response.json();
       if (data.success) {
@@ -120,6 +144,7 @@ export function CategoryListClient() {
           slug: "",
           description: "",
           image_url: "",
+          image_alt: "",
           sort_order: 0,
           active: true,
         });
@@ -138,6 +163,7 @@ export function CategoryListClient() {
       slug: category.slug,
       description: category.description || "",
       image_url: category.image_url || "",
+      image_alt: category.image_alt || "",
       sort_order: category.sort_order,
       active: category.active,
     });
@@ -168,6 +194,7 @@ export function CategoryListClient() {
       slug: "",
       description: "",
       image_url: "",
+      image_alt: "",
       sort_order: 0,
       active: true,
     });
@@ -183,6 +210,7 @@ export function CategoryListClient() {
       slug: "",
       description: "",
       image_url: "",
+      image_alt: "",
       sort_order: 0,
       active: true,
     });
@@ -217,6 +245,7 @@ export function CategoryListClient() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-border-light bg-surface">
+                <th className="text-left p-4 text-body-sm font-medium text-text-muted">Image</th>
                 <th className="text-left p-4 text-body-sm font-medium text-text-muted">Name</th>
                 <th className="text-left p-4 text-body-sm font-medium text-text-muted">Slug</th>
                 <th className="text-left p-4 text-body-sm font-medium text-text-muted">Description</th>
@@ -230,14 +259,16 @@ export function CategoryListClient() {
                 categories.map((category, index) => (
                   <tr key={category.id} className="border-b border-border-light hover:bg-surface/50 transition-colors">
                     <td className="p-4">
+                      {category.image_url && (
+                        <img
+                          src={category.image_url}
+                          alt=""
+                          className="w-10 h-10 rounded-lg object-cover"
+                        />
+                      )}
+                    </td>
+                    <td className="p-4">
                       <div className="flex items-center gap-4">
-                        {category.image_url && (
-                          <img
-                            src={category.image_url}
-                            alt=""
-                            className="w-10 h-10 rounded-lg object-cover"
-                          />
-                        )}
                         <div>
                           <p className="font-medium text-text-primary">{category.name}</p>
                           <p className="text-body-sm text-text-muted">{category.slug}</p>
@@ -280,8 +311,8 @@ export function CategoryListClient() {
                 ))
               ) : (
                 <tr>
-                  <td className="p-8 text-center text-text-secondary" colSpan={6}>
-                    No categories found. Click &quot;Add Category&quot; to create your first category.
+                  <td className="p-8 text-center text-text-secondary" colSpan={7}>
+                    No categories found. Click "Add Category" to create your first category.
                   </td>
                 </tr>
               )}

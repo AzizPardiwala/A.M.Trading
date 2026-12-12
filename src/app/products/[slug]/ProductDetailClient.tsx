@@ -27,6 +27,8 @@ interface Product {
   categoryName?: string;
   brandSlug?: string;
   categorySlug?: string;
+  brandLogo?: string;
+  brandLogoAlt?: string;
   featuredOrder?: number;
   images?: Array<{
     id: string;
@@ -86,13 +88,19 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
       <nav className="mb-8" aria-label="Breadcrumb">
         <ol className="flex items-center gap-2 text-body-sm text-text-muted">
           <li>
-            <Link href="/" className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded">
+            <Link
+              href="/"
+              className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+            >
               Home
             </Link>
           </li>
           <span className="text-text-muted" aria-hidden="true">/</span>
           <li>
-            <Link href="/products" className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded">
+            <Link
+              href="/products"
+              className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+            >
               Products
             </Link>
           </li>
@@ -100,7 +108,10 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
             <>
               <span className="text-text-muted" aria-hidden="true">/</span>
               <li>
-                <Link href={`/products/category/${product.categorySlug}`} className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded">
+                <Link
+                  href={`/products/category/${product.categorySlug}`}
+                  className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                >
                   {product.categoryName}
                 </Link>
               </li>
@@ -156,10 +167,22 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
         >
           <div>
             {product.brandName && (
-              <p className="text-body text-text-secondary flex items-center gap-2 mb-2">
-                <Package className="h-4 w-4" aria-hidden="true" />
-                {product.brandName}
-              </p>
+              <div className="mb-4">
+                <div className="flex items-center gap-2 mb-2">
+                  {product.brandLogo && (
+                    <img
+                      src={product.brandLogo}
+                      alt={product.brandLogoAlt || `${product.brandName} logo`}
+                      className="h-10 w-auto max-w-[120px] object-contain opacity-90 hover:opacity-100 transition-opacity duration-300"
+                      loading="lazy"
+                    />
+                  )}
+                  <p className="text-body font-medium text-text-secondary flex items-center gap-2">
+                    <Package className="h-4 w-4" aria-hidden="true" />
+                    {product.brandName}
+                  </p>
+                </div>
+              </div>
             )}
             <h1 className="text-display font-semibold text-text-primary mb-4">
               {product.name}

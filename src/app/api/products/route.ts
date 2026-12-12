@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
         p.id, p.name, p.slug, p.short_description, p.packaging_info,
         p.featured, p.active, p.sort_order, (SELECT id FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 ORDER BY pi.id LIMIT 1) AS primary_image_id, (SELECT alt_text FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 ORDER BY pi.id LIMIT 1) AS image_alt,
         p.brand_id, p.category_id,
-        b.name as brand_name, b.slug as brand_slug,
+        b.name as brand_name, b.slug as brand_slug, b.logo_url as brand_logo, b.logo_url as brand_logo_alt,
         c.name as category_name, c.slug as category_slug
       FROM products p
       LEFT JOIN brands b ON p.brand_id = b.id
