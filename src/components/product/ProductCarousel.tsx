@@ -23,6 +23,8 @@ export interface CarouselProduct {
   brandLogoAlt?: string;
 }
 
+type CarouselVariant = "carousel" | "coverflow";
+
 interface ProductCarouselProps {
   products: CarouselProduct[];
   title?: string;
@@ -31,6 +33,7 @@ interface ProductCarouselProps {
   onProductClick?: (product: CarouselProduct) => void;
   onAddToBulkList?: (product: CarouselProduct) => void;
   className?: string;
+  variant?: CarouselVariant;
 }
 
 const PLACEHOLDER_IMAGE = "/placeholder-product.svg";
@@ -52,6 +55,17 @@ function getSpringConfig(reduceMotion: boolean | null) {
   };
 }
 
+function getCoverflowConfig(reduceMotion: boolean | null, offset: number) {
+  if (reduceMotion) return { duration: 0 };
+  return {
+    type: "spring" as const,
+    stiffness: 400,
+    damping: 20,
+    mass: 1,
+    delay: 0,
+  };
+}
+
 export function ProductCarousel({
   products,
   title = "Products",
@@ -60,11 +74,15 @@ export function ProductCarousel({
   onProductClick,
   onAddToBulkList,
   className = "",
+  variant: CarouselVariant = "carousel",
 }: ProductCarouselProps) {
+  const { variant = "carousel" } = {} as ProductCarouselProps;
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [spacing, setSpacing] = useState(330);
   const reduceMotion = useReducedMotion();
+
+  const total = products.length;
 
   // Responsive spacing: SSR renders desktop default (330); client corrects
   // on mount + resize. No window read during render → no hydration mismatch.
@@ -75,7 +93,21 @@ export function ProductCarousel({
     return () => window.removeEventListener("resize", update);
   }, []);
 
-  const total = products.length;
+  // Hooks defined unconditionally; handle total === 0 in logic
+  const goTo = useCallback(
+    (next: number) => {
+      if (total === 0) return;
+      setActiveIndex((prev) => {
+        const normalized = ((next % total) + total) % total;
+        setDirection(normalized > prev ? 1 : normalized < prev ? -1 : 0);
+        return normalized;
+      });
+    },
+    [total]
+  );
+
+  const goToNext = useCallback(() => goTo(activeIndex + 1), [goTo, activeIndex]);
+  const goToPrev = useCallback(() => goTo(activeIndex - 1), [goTo, activeIndex]);
 
   if (total === 0) {
     return (
@@ -93,20 +125,6 @@ export function ProductCarousel({
     );
   }
 
-  const goTo = useCallback(
-    (next: number) => {
-      setActiveIndex((prev) => {
-        const normalized = ((next % total) + total) % total;
-        setDirection(normalized > prev ? 1 : normalized < prev ? -1 : 0);
-        return normalized;
-      });
-    },
-    [total]
-  );
-
-  const goToNext = useCallback(() => goTo(activeIndex + 1), [goTo, activeIndex]);
-  const goToPrev = useCallback(() => goTo(activeIndex - 1), [goTo, activeIndex]);
-
   const getOffset = (index: number) => {
     let rel = index - activeIndex;
     if (rel > total / 2) rel -= total;
@@ -115,8 +133,20 @@ export function ProductCarousel({
   };
 
   const active = products[activeIndex];
+  const isCoverflow = variant === "coverflow";
 
-  const spring = getSpringConfig(reduceMotion);
+  // Select spring config based on variant
+  const spring = isCoverflow
+    ? getCoverflowConfig(reduceMotion, 0)
+    : getSpringConfig(reduceMotion);
+
+  // Coverflow-specific calculations
+  const coverflowSpacing = spacing * (isCoverflow ? 1.3 : 1);
+  const coverflowRotate = isCoverflow ? 45 : 14;
+  const coverflowScale = isCoverflow ? 0.15 : 0.12;
+  const coverflowOpacity = isCoverflow ? 0.25 : 0.22;
+  const coverflowZIndex = isCoverflow ? 100 : 20;
+  const coverflowVisibleRange = isCoverflow ? 3 : 2;
 
   return (
     <Section size="xl" background="default" className={`relative ${className}`}>
@@ -162,20 +192,20 @@ export function ProductCarousel({
             {products.map((product, index) => {
               const offset = getOffset(index);
               const abs = Math.abs(offset);
-              if (abs > VISIBLE_RANGE) return null;
+              if (abs > coverflowVisibleRange) return null;
               const isActive = offset === 0;
 
               return (
                 <motion.article
                   key={product.id}
                   custom={direction}
-                  initial={reduceMotion ? false : { opacity: 0, scale: 0.82 }}
+                  initial={reduceMotion ? false : { opacity: 0, scale: isCoverflow ? 0.7 : 0.82 }}
                   animate={{
-                    x: `calc(-50% + ${offset * spacing}px)`,
-                    scale: isActive ? 1 : 1 - abs * 0.12,
-                    opacity: 1 - abs * 0.22,
-                    rotateY: -offset * 14,
-                    zIndex: 20 - abs,
+                    x: `calc(-50% + ${offset * coverflowSpacing}px)`,
+                    scale: isActive ? 1 : 1 - abs * coverflowScale,
+                    opacity: 1 - abs * coverflowOpacity,
+                    rotateY: -offset * coverflowRotate,
+                    zIndex: coverflowZIndex - abs,
                   }}
                   exit={
                     reduceMotion
@@ -183,7 +213,7 @@ export function ProductCarousel({
                       : { opacity: 0, scale: 0.8, transition: { duration: 0.25 } }
                   }
                   transition={spring}
-                  drag={isActive ? false : "x"}
+                  drag={isCoverflow ? false : isActive ? false : "x"}
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.6}
                   onDragEnd={(_, info) => {
@@ -219,7 +249,7 @@ export function ProductCarousel({
                         fill
                         sizes="(max-width: 640px) 250px, 320px"
                         className="object-cover"
-                        loading="lazy"
+                        loading={isActive ? "eager" : "lazy"}
                         draggable={false}
                       />
                       {product.featured && (

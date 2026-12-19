@@ -40,6 +40,9 @@ export async function GET(request: NextRequest) {
     const params: (string | number)[] = [];
 
     if (category) {
+      // Use INNER JOIN for category filter to ensure the category exists
+      // This avoids the LEFT JOIN + WHERE clause issue where c.slug is NULL
+      query = query.replace("LEFT JOIN categories c ON p.category_id = c.id", "INNER JOIN categories c ON p.category_id = c.id");
       query += " AND c.slug = ?";
       params.push(category);
     }
@@ -100,6 +103,7 @@ export async function GET(request: NextRequest) {
     const countParams: (string | number)[] = [];
 
     if (category) {
+      countQuery = countQuery.replace("LEFT JOIN categories c ON p.category_id = c.id", "INNER JOIN categories c ON p.category_id = c.id");
       countQuery += " AND c.slug = ?";
       countParams.push(category);
     }

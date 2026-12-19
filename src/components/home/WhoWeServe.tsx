@@ -63,7 +63,7 @@ export function WhoWeServe() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <Section size="xl" background="surface" className="relative">
+    <Section id="who-we-serve" size="xl" background="surface" className="relative">
       <SectionHeader
         label="Our Customers"
         title="Who We Serve"

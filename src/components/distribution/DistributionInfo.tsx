@@ -144,7 +144,7 @@ export function DistributionInfo() {
                 Not in a Delivery Area? Collect from Our Shop.
               </h3>
               <p className="text-body text-text-secondary">
-                If we don't deliver to your postcode yet, you can still access our full range.
+                If we don&apos;t deliver to your postcode yet, you can still access our full range.
                 Place your order online or by phone, then collect from our trade counter at your convenience.
                 Same-day collection available for stocked items.
               </p>

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 
 export function AboutIntro() {
   return (
-    <Section size="xl" background="surface" className="relative">
+    <Section id="about" size="xl" background="surface" className="relative">
 
       <SectionHeader
         label="Our Story"

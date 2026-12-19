@@ -78,7 +78,7 @@ export function ProductCard({
               ${isHovered ? "scale-105" : "scale-100"}
             `}
             onError={handleImageError}
-            loading="lazy"
+            loading="eager"
             placeholder="blur"
             blurDataURL="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect fill='%23F4F0E6' width='400' height='400'/%3E%3C/svg%3E"
           />

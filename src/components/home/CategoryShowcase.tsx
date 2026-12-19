@@ -12,10 +12,10 @@ export function CategoryShowcase() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <Section size="xl" background="default" className="relative overflow-hidden">
+    <Section id="what-we-sell" size="xl" background="default" className="relative overflow-hidden">
       <SectionHeader
-        label="Our Range"
-        title="Product Categories"
+        label="What We Sell"
+        title="Our Product Range"
         description="Explore our comprehensive range of premium food products, carefully selected for professional kitchens."
         align="center"
       />

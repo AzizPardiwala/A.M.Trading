@@ -1,13 +1,14 @@
 "use client";
 
 import { MessageCircle, Phone, Mail, MapPin, ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Section, SectionHeader, SectionContent } from "@/components/ui/Section";
 import { motion } from "framer-motion";
 
 export function ContactCTA() {
   return (
-    <Section size="xl" background="primary" className="relative text-text-inverse">
+    <Section id="contact" size="xl" background="primary" className="relative text-text-inverse">
 
       <SectionHeader
         label="Get in Touch"
@@ -171,14 +172,22 @@ export function ContactCTA() {
         </motion.div>
       </SectionContent>
 
-      {/* Alternative CTAs */}
+      {/* Link to full contact page */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1], delay: 0.3 }}
         className="mt-12 text-center"
       >
-        <p className="text-body text-white/70 mb-4">Contact details pending confirmation. Use the form above to submit an enquiry.</p>
+        <p className="text-body text-white/70 mb-4">
+          Need more details? Visit our full contact page for complete information.
+        </p>
+        <Link
+          href="/contact"
+          className="inline-flex items-center gap-2 px-8 py-3 border-2 border-white/30 text-white font-medium rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+        >
+          View Full Contact Page <ArrowRight className="h-5 w-5" aria-hidden="true" />
+        </Link>
       </motion.div>
     </Section>
   );

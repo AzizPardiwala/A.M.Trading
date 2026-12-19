@@ -312,7 +312,7 @@ export function CategoryListClient() {
               ) : (
                 <tr>
                   <td className="p-8 text-center text-text-secondary" colSpan={7}>
-                    No categories found. Click "Add Category" to create your first category.
+                    No categories found. Click &quot;Add Category&quot; to create your first category.
                   </td>
                 </tr>
               )}

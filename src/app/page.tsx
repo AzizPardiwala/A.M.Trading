@@ -1,7 +1,5 @@
 import { Hero } from "@/components/home/Hero";
 import { CategoryShowcase } from "@/components/home/CategoryShowcase";
-import { SignatureCarousel } from "@/components/home/SignatureCarousel";
-import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { WhoWeServe } from "@/components/home/WhoWeServe";
 import { BrandPartners } from "@/components/home/BrandPartners";
 import { AboutIntro } from "@/components/home/AboutIntro";
@@ -14,8 +12,6 @@ export default function Home() {
       <main id="main-content" className="flex-1">
         <Hero />
         <CategoryShowcase />
-        <SignatureCarousel />
-        <FeaturedProducts />
         <WhoWeServe />
         <BrandPartners />
         <AboutIntro />

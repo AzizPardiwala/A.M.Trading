@@ -14,7 +14,7 @@ port = 3000
 [[d1_databases]]
 binding = "DB"
 database_name = "am-trading-db"
-database_id = "placeholder-id"
+database_id = "a21d1d48-ba8f-4157-9284-53010bcc6a9d"
 
 # R2 Bucket binding
 [[r2_buckets]]

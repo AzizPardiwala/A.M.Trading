@@ -309,7 +309,7 @@ export function BrandListClient() {
               ) : (
                 <tr>
                   <td className="p-8 text-center text-text-secondary" colSpan={7}>
-                    No brands found. Click "Add Brand" to create your first brand.
+                    No brands found. Click &quot;Add Brand&quot; to create your first brand.
                   </td>
                 </tr>
               )}

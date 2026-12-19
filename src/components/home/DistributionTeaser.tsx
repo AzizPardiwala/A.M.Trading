@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 
 export function DistributionTeaser() {
   return (
-    <Section size="xl" background="default" className="relative">
+    <Section id="distribution" size="xl" background="default" className="relative">
 
       <SectionHeader
         label="Our Reach"

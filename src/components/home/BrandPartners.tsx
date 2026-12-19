@@ -19,7 +19,7 @@ const partnerPlaceholders = [
 
 export function BrandPartners() {
   return (
-    <Section size="xl" background="surface" aria-labelledby="brands-heading">
+    <Section id="brand-partners" size="xl" background="surface" aria-labelledby="brands-heading">
       <SectionHeader
         label="Trusted Brands"
         title="Brands We Distribute"
